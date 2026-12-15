@@ -81,7 +81,7 @@ func TestExtractModelFamily(t *testing.T) {
 		{
 			name:       "inference profile ARN with claude",
 			identifier: "arn:aws:bedrock:us-west-2:123456789012:application-inference-profile/abcdef123456",
-			expected:   ModelFamilyUnknown, // Can't determine from profile ARN alone
+			expected:   ModelFamilyClaude,
 		},
 		{
 			name:       "cross-region inference profile with claude",
