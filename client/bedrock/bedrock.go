@@ -104,6 +104,12 @@ func CapabilityCheck(modelIdentifier string, prompt Prompt) error {
 }
 
 
+// claudeMaxTokens bounds a Claude response. Current Claude models think by
+// default and thinking counts against max_tokens, so a lower limit can cut the
+// visible answer short. 16000 keeps a non-streaming request well inside the
+// SDK's HTTP timeout.
+const claudeMaxTokens = 16000
+
 // Completion makes a completion request to AWS Bedrock Runtime
 func (b *Bedrock) Completion(ctx context.Context, prompt Prompt) (io.Reader, error) {
 	// Check if the model supports the requested capabilities
@@ -128,7 +134,7 @@ func (b *Bedrock) Completion(ctx context.Context, prompt Prompt) (io.Reader, err
 
 	switch family {
 	case ModelFamilyClaude:
-		claudeReq, err := PromptToClaudeRequest(prompt, 4096)
+		claudeReq, err := PromptToClaudeRequest(prompt, claudeMaxTokens)
 		if err != nil {
 			return nil, fmt.Errorf("failed to create Claude request: %w", err)
 		}
